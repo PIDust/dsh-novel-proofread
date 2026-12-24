@@ -11,7 +11,7 @@
 ## 安装
 
 ```powershell
-& 'D:\TOOL\DSH\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add "file:E:/deepseek work/dsh-plugins/dsh-novel-proofread-1.0.0.tgz"
+& 'D:\TOOL\DSH\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add "file:E:/deepseek work/dsh-plugins/dsh-novel-proofread-1.0.2.tgz"
 ```
 
 安装后需要**重启 DSH 客户端**才能生效。
@@ -49,6 +49,6 @@ dsh-novel-proofread/
 
 ## 兼容性
 
-- DSH 宿主：0.2.1-rc.2 / 0.2.1-rc.3
+- DSH 宿主：0.2.1-rc.2 / 0.2.1-rc.3 / 0.3.0-rc.4 / 0.3.0-rc.5（engines.dsh: `^0.2.1-rc.2 || ^0.3.0-rc.4`）
 - Profile：desktop
 - 依赖：Python 3.8+、pandas
