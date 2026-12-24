@@ -4,7 +4,7 @@
  */
 
 export declare const name: 'dsh-novel-proofread'
-export declare const version: '1.0.0'
+export declare const version: '1.0.2'
 
 export declare function apply(ctx: unknown): void
 
