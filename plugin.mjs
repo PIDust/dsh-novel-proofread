@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'dsh-novel-proofread'
-export const version = '1.0.0'
+export const version = '1.0.2'
 
 // Declare services this plugin needs from the host.
 // DSH starts the injected scope only when these services are active,
@@ -52,8 +52,8 @@ function buildProofreadTool(skillDir) {
     },
     async execute(args, exec) {
       const { command, file, meta, args: extraArgs } = args
-      const python = 'python3'
-      const cmd = [python, mainScript, command]
+      const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+      const cmd = [mainScript, command]
 
       if (file) cmd.push('--file', file)
       if (meta) cmd.push('--meta', meta)
