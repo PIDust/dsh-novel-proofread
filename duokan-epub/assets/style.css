@@ -1,1 +1,108 @@
+/* ==========================================================
+   多看风格 EPUB 样式（build_epub.py 默认模板）
+   原则：
+   1. 正文 p 不写死字号/行高/颜色，交给阅读器的用户设置与日夜主题
+   2. 装饰性颜色只用中间调（日间夜间都可读），不写纯黑 #000 / 纯白背景
+   3. 尺寸一律用 em / %，不用 px / vw / vh
+   ========================================================== */
+@namespace epub "http://www.idpf.org/2007/ops";
 
+html, body { margin: 0; padding: 0; }
+body { font-family: "DK-SONGTI", "Songti SC", "STSong", "SimSun", serif; text-align: justify; }
+
+/* ---------- 正文 ---------- */
+/* 行高 / 段距（真机实测结论，改动前先看 references/duokan-spec.md「行距与段距」）：
+   1. 行高写 1.6，不要更大。多看会拿用户的「行距」设置放大作者行高，1.75 在手机上实测被放大到
+      约 2.1em，出现「行距极大」的观感。
+   2. 段距写在 p 自身，不要写成 `p + p { margin-top }`：多看排版引擎不吃相邻兄弟选择器，
+      段间距实际为 0，段落反而比行间更紧。
+   3. .tx 与 p 重复一遍：部分阅读器用同等特异性的 `p {}` 覆盖作者样式，正文段落带 class 才稳。 */
+p { margin: 0 0 0.9em; text-indent: 2em; duokan-text-indent: 2em; line-height: 1.6; }
+p.tx { margin: 0 0 0.9em; text-indent: 2em; duokan-text-indent: 2em; line-height: 1.6; }
+.noindent { text-indent: 0; duokan-text-indent: 0; }
+.center { text-align: center; text-indent: 0; duokan-text-indent: 0; }
+.right { text-align: right; text-indent: 0; duokan-text-indent: 0; }
+em { font-style: normal; text-emphasis: dot; -webkit-text-emphasis: dot; text-emphasis-position: under; -webkit-text-emphasis-position: under; }
+strong { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-weight: bold; }
+blockquote { margin: 1em 1.5em; font-family: "DK-KAITI", "Kaiti SC", "STKaiti", serif; }
+blockquote p { margin: 0 0 0.5em; text-indent: 0; duokan-text-indent: 0; }
+hr.scene { border: 0; height: 1.5em; margin: 1em 0; text-align: center; }
+hr.scene::after { content: "❦"; color: #a08a6a; }
+div.scene { text-align: center; margin: 1.2em 0; color: #a08a6a; text-indent: 0; duokan-text-indent: 0; letter-spacing: 1em; }
+h3, h4 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 1.1em; margin: 1.5em 0 0.8em; text-indent: 0; duokan-text-indent: 0; }
+table { border-collapse: collapse; margin: 1em auto; font-size: 0.9em; }
+td, th { border: 1px solid #999; padding: 0.3em 0.6em; }
+ul, ol { margin: 0.5em 0 0.5em 2em; padding: 0; }
+li p { text-indent: 0; duokan-text-indent: 0; }
+
+/* ---------- 特殊排版块（book.md 里 `::: spell` / `::: doc`） ----------
+   逐行成行的诗文/符咒块（.spell）：每行必须能在一屏内排下，否则居中的短行会掉到下一行，
+   看起来像阶梯（真机实测：正文列宽约 16 字，块左右各留 1.5em + 0.08em 字距后只剩 12.9 字，
+   16 字的句子必折行）。所以这里不给字距、左右只留 0.3em、字号 0.92em，容量约 17 字。
+   构建脚本会对超过 14 字、又没在标点处断开的行报 WARNING。 */
+div.spell { margin: 1.4em 0.3em; padding: 0.6em 0; border-top: 1px solid #a08a6a; border-bottom: 1px solid #a08a6a;
+  text-align: center; font-family: "DK-KAITI", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  break-inside: avoid; page-break-inside: avoid; }
+div.spell p { margin: 0 0 0.25em; font-size: 0.92em; letter-spacing: 0; line-height: 1.55;
+  text-align: center; text-indent: 0; duokan-text-indent: 0; }
+div.spell p:last-child { margin-bottom: 0; }
+/* 书信/契约类文书（.doc）：正文式长句，允许自然折行，只做样式区分 */
+div.doc { margin: 1.2em 0.4em 1.2em 0.8em; padding: 0.4em 0 0.4em 0.9em; border-left: 3px solid #a08a6a;
+  font-family: "DK-FANGSONG", "FangSong", "STFangsong", serif; }
+div.doc p { margin: 0 0 0.4em; text-indent: 0; duokan-text-indent: 0; line-height: 1.6; }
+
+/* ---------- 章节首页 ---------- */
+.chapter-head { margin: 3em 0 2.5em; text-align: center; text-indent: 0; duokan-text-indent: 0; }
+.chapter-head img.head-pic { width: 100%; margin-bottom: 1.5em; }
+.chapter-head .num { display: block; font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 0.85em;
+  letter-spacing: 0.3em; color: #a08a6a; margin-bottom: 0.6em; }
+.chapter-head h2 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 1.45em; font-weight: bold;
+  line-height: 1.4; margin: 0; text-indent: 0; duokan-text-indent: 0; }
+.chapter-head .orn { display: block; margin: 0.9em auto 0; width: 2.5em; border-top: 2px solid #a08a6a; }
+
+/* ---------- 卷首页 ---------- */
+body.volume { text-align: center; }
+.volume-head { margin-top: 35%; text-align: center; }
+.volume-head .num { display: block; font-size: 0.95em; letter-spacing: 0.5em; color: #a08a6a; }
+.volume-head h1 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 1.8em; margin: 0.6em 0 0; letter-spacing: 0.15em; }
+.volume-head .orn { display: block; margin: 1.2em auto 0; width: 4em; border-top: 1px solid #a08a6a; }
+
+/* ---------- 扉页 / 简介 ---------- */
+.title-page { margin-top: 30%; text-align: center; }
+.title-page h1 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 2em; letter-spacing: 0.2em; margin: 0; }
+.title-page .author { margin-top: 2em; font-size: 1em; letter-spacing: 0.2em; color: #888; text-indent: 0; duokan-text-indent: 0; text-align: center; }
+.title-page .orn { display: block; margin: 1.5em auto 0; width: 3em; border-top: 2px solid #a08a6a; }
+.intro h2 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 1.2em; text-align: center; margin: 2em 0 1.5em; letter-spacing: 0.5em; }
+
+/* ---------- 附录 ---------- */
+.appendix .chapter-head .num { color: #7d8b99; }
+.appendix .chapter-head .orn { border-top-color: #7d8b99; }
+.appendix p { font-size: 0.92em; }
+
+/* ---------- 插图 ---------- */
+div.illus { margin: 1em 0; text-align: center; text-indent: 0; duokan-text-indent: 0; }
+div.illus img { max-width: 100%; }
+div.illus p.caption { text-indent: 0; duokan-text-indent: 0; text-align: center; font-size: 0.8em; color: #888; margin: 0.4em 0 0; }
+/* 多看交互图：点击可放大；图注用 duokan-image-maintitle */
+div.duokan-image-single { margin: 1em 0; text-align: center; text-indent: 0; duokan-text-indent: 0; }
+div.duokan-image-single img { max-width: 100%; }
+p.duokan-image-maintitle { text-indent: 0; duokan-text-indent: 0; text-align: center; font-size: 0.8em; color: #888; margin: 0.4em 0 0; }
+/* 章首题图出血到页面左/上/右边缘（多看与 Readest 支持） */
+.chapter-head img.head-pic { duokan-bleed: lefttopright; }
+
+/* ---------- 注释：多看弹注 + EPUB3 标准写法 ---------- */
+a.duokan-footnote { text-decoration: none; line-height: 1; }
+a.duokan-footnote img { display: inline; width: 0.8em; height: 0.8em; vertical-align: text-top; }
+aside.footnotes { margin-top: 2em; padding-top: 0.5em; border-top: 1px solid #bbb; font-size: 0.85em; }
+ol.duokan-footnote-content { margin: 0; padding: 0 0 0 0.5em; list-style-type: none; }
+li.duokan-footnote-item p { margin: 0 0 0.4em; text-indent: 0; duokan-text-indent: 0; line-height: 1.5; }
+
+/* ---------- 封面 ---------- */
+body.cover { margin: 0; padding: 0; text-align: center; }
+div.cover { margin: 0; padding: 0; text-align: center; }
+div.cover img { width: 100%; height: 100%; }
+
+/* ---------- 制作信息页 ---------- */
+.colophon { margin-top: 40%; text-align: center; }
+.colophon h2 { font-family: "DK-HEITI", "PingFang SC", sans-serif; font-size: 1em; letter-spacing: 0.5em; color: #a08a6a; margin: 0 0 1.5em; }
+.colophon p { margin: 0 0 0.5em; text-indent: 0; duokan-text-indent: 0; text-align: center; font-size: 0.85em; color: #888; line-height: 2; }
