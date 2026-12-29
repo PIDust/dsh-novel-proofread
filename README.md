@@ -1,6 +1,6 @@
-# dsh-novel-proofread — DSH 小说校对技能插件
+﻿# dsh-novel-proofread — DSH 小说工具集插件
 
-本插件将 `E:\迅雷下载\novel-proofread` 的校对 skill 集成进 DSH 客户端，作为 `novel-proofread` 技能供模型调用。
+本插件将 `E:\迅雷下载\novel-proofread` 的校对 skill 与 `duokan-epub-skill.zip` 的多看 EPUB 制作 skill 集成进 DSH 客户端，注册两个工具：`novel-proofread`（小说校对）与 `duokan-epub`（多看 EPUB 制作）。
 
 ## 安全声明
 
@@ -11,14 +11,18 @@
 ## 安装
 
 ```powershell
-& 'D:\TOOL\DSH\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add "file:E:/deepseek work/dsh-plugins/dsh-novel-proofread-1.0.2.tgz"
+& 'D:\TOOL\DSH\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add "file:E:/deepseek work/dsh-plugins/dsh-novel-proofread-1.1.1.tgz"
 ```
 
 安装后需要**重启 DSH 客户端**才能生效。
 
 ## 使用
 
-安装并重启后，该 skill 会注册为 `novel-proofread`，可通过 DSH 的技能系统调用。详细使用流程见插件包内的 `SKILL.md`（与 `E:\迅雷下载\novel-proofread\SKILL.md` 同内容）。
+安装并重启后，插件注册两个工具：
+
+### 工具一：`novel-proofread`（小说校对）
+
+详细使用流程见插件包内的 `SKILL.md`（与 `E:\迅雷下载\novel-proofread\SKILL.md` 同内容）。
 
 核心子命令：
 - `prepare` — 检查输入文件编码、行数、章节
@@ -27,6 +31,17 @@
 - `judge` — 回填判定结果
 - `apply` — 应用自动修改（需用户先确认）
 - `diff` / `finalize` — 生成校对报告和 diff
+
+### 工具二：`duokan-epub`（多看 EPUB 制作）
+
+把 txt / docx(Word) / pdf / md / zip 书稿制作成排版精美、适配「多看阅读」的 EPUB 电子书，并输出手机版多看日间/夜间预览拼图。详细流程见 `duokan-epub/SKILL.md`。
+
+核心子命令：
+- `extract` — 抽取书稿为中间稿 `work/book.md`（自动识别编码、按标题分章）
+- `build` — 构建 EPUB（全屏封面、扉页、章首页、弹出式注释、交互插图、epubcheck 校验）
+- `preview` — 生成 `preview_grid.png` 手机版多看预览拼图
+
+依赖：Python 3.8+，需 `pip install pymupdf mammoth charset-normalizer cn2an natsort pyyaml pillow fonttools beautifulsoup4 lxml`（预览还需 `playwright` 与 `epubcheck`/Java）。
 
 ## 文件结构
 
@@ -42,13 +57,21 @@ dsh-novel-proofread/
 │   ├── proofread.py
 │   ├── scanner.py
 │   └── typo_dict.py
-└── references/
-    ├── judging-rules.md
-    └── scripts-and-files.md
+├── references/
+│   ├── judging-rules.md
+│   └── scripts-and-files.md
+└── duokan-epub/
+    ├── SKILL.md
+    ├── assets/style.css
+    ├── references/duokan-spec.md
+    └── scripts/
+        ├── extract.py
+        ├── build_epub.py
+        └── preview.py
 ```
 
 ## 兼容性
 
-- DSH 宿主：0.2.1-rc.2 / 0.2.1-rc.3 / 0.3.0-rc.4 / 0.3.0-rc.5（engines.dsh: `^0.2.1-rc.2 || ^0.3.0-rc.4`）
+- DSH 宿主：0.2.1-rc.2 / 0.2.1-rc.3 / 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.2（engines.dsh: `^0.2.1-rc.2 || ^0.3.0-rc.4 || ^0.4.0-rc.2`）
 - Profile：desktop
-- 依赖：Python 3.8+、pandas
+- 依赖：Python 3.8+、pandas（校对）；EPUB 制作另需 pymupdf/mammoth/charset-normalizer/cn2an/natsort/pyyaml/pillow/fonttools/beautifulsoup4/lxml
